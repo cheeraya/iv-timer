@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ตารางเวลาน้ำเกลือ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f2a43">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <style>
 :root{--bg:#eef4f7;--card:#fff;--ink:#0f2a43;--mute:#5d7384;--line:#d5e1e8;--fluid:#36b5d8;--accent:#0f2a43;--on-accent:#fff;--warn:#d98a00;--done:#2f9e6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -48,6 +52,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .ring{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--warn);color:#000;font-weight:700}
 .ring button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer}
 .act{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.act .btn2.on{background:var(--done);border-color:var(--done);color:#05210f;font-weight:700}
 .act a{display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -160,8 +165,14 @@ function render(){
   if(now<c.e){
    var act=document.createElement("div");act.className="act";
    var msg="เตียง "+(it.bed||"-")+" น้ำเกลือครบ";
-   if(isAndroid){var a1=document.createElement("a");a1.className="btn2";a1.textContent="ตั้งนาฬิกาปลุก";a1.href=alarmUrl(c.e,msg);act.appendChild(a1)}
-   var a2=document.createElement("a");a2.className="btn2";a2.textContent="เพิ่มลงปฏิทิน";a2.target="_blank";a2.rel="noopener";a2.href=calUrl(c.e,msg);act.appendChild(a2);
+   var mk=function(label,doneLabel,key,href,blank){
+    var a=document.createElement("a");a.href=href;a.className="btn2"+(it[key]?" on":"");a.textContent=it[key]?doneLabel:label;
+    if(blank){a.target="_blank";a.rel="noopener"}
+    a.addEventListener("click",function(){it[key]=true;save();a.className="btn2 on";a.textContent=doneLabel});
+    act.appendChild(a);
+   };
+   if(isAndroid)mk("ตั้งนาฬิกาปลุก","✓ ตั้งนาฬิกาปลุกแล้ว","alarmSet",alarmUrl(c.e,msg),false);
+   mk("เพิ่มลงปฏิทิน","✓ เพิ่มลงปฏิทินแล้ว","calSet",calUrl(c.e,msg),true);
    d.appendChild(act);
   }
   d.querySelector(".del").addEventListener("click",function(){items=items.filter(function(y){return y.id!==it.id});save();render()});
@@ -203,6 +214,7 @@ setInterval(function(){
   else if(left>0&&left<=10&&!fired[it.id+"p"]){fired[it.id+"p"]=1;saveFired();ring(b+" เหลืออีกประมาณ "+Math.round(left)+" นาที")}
  });
 },1000);
+if("serviceWorker"in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
