@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตารางเวลาน้ำเกลือ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef4f7;--card:#fff;--ink:#0f2a43;--mute:#5d7384;--line:#d5e1e8;--fluid:#36b5d8;--accent:#0f2a43;--on-accent:#fff;--warn:#d98a00;--done:#2f9e6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a28;--card:#12283b;--ink:#e6f0f6;--mute:#93aabb;--line:#25435a;--fluid:#4cc3e4;--accent:#4cc3e4;--on-accent:#0b1a28;--warn:#f0b43c;--done:#52c08f}}
+:root[data-theme="dark"]{--bg:#0b1a28;--card:#12283b;--ink:#e6f0f6;--mute:#93aabb;--line:#25435a;--fluid:#4cc3e4;--accent:#4cc3e4;--on-accent:#0b1a28;--warn:#f0b43c;--done:#52c08f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun",system-ui,-apple-system,"Noto Sans Thai",sans-serif;font-size:17px;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 14px}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3px}
+label.full{grid-column:1/-1}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--fluid);outline-offset:1px}
+.btn{grid-column:1/-1;font:inherit;font-weight:700;font-size:18px;min-height:48px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.preview{grid-column:1/-1;font-size:15px;color:var(--mute);margin:0}
+.preview b{color:var(--ink)}
+#list{margin-top:18px;display:grid;gap:12px}
+.empty{text-align:center;color:var(--mute);padding:20px 0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:12px 14px 8px}
+.bed{font-size:30px;font-weight:700;line-height:1;min-width:64px}
+.bed small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.info{flex:1;font-size:15px;color:var(--mute)}
+.info b{color:var(--ink);font-weight:600}
+.gdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;border:1px solid var(--line);vertical-align:-1px}
+.del{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-width:44px;min-height:44px;font:inherit;cursor:pointer}
+.bar{height:12px;background:var(--bg);margin:0 14px;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fluid);transition:width .4s}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 12px}
+.times div{font-size:13px;color:var(--mute)}
+.times strong{display:block;font-size:24px;color:var(--ink);line-height:1.15}
+.status{padding:8px 14px;font-size:15px;font-weight:600;border-top:1px solid var(--line)}
+.item.soon .status{color:var(--warn)}
+.item.done .status{color:var(--done)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+.alarm{display:flex;gap:10px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.btn2{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn2.on{background:var(--accent);color:var(--on-accent)}
+.ring{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--warn);color:#000;font-weight:700}
+.ring button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;cursor:pointer}
+.act{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.act a{display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>ตารางเวลาน้ำเกลือ</h1>
+<div class="alarm"><button class="btn2" id="arm" type="button">เปิดเสียงเตือน</button><span id="armNote">ต้องเปิดหน้านี้ค้างไว้และไม่ล็อกจอ</span></div>
+<div class="ring" id="ring" role="alert" hidden><span id="ringMsg"></span><button id="stop" type="button">หยุดเสียง</button></div>
+<section id="list" aria-live="polite"></section>
+<button class="btn" id="toggle" type="button" style="width:100%;margin:12px 0">+ เพิ่มเตียง</button>
+<form id="f" hidden>
+ <label>เตียง
+  <input id="bed" required placeholder="เช่น 5" autocomplete="off">
+ </label>
+ <label>ปริมาณ (cc)
+  <input id="vol" type="number" inputmode="numeric" min="1" value="500" required>
+ </label>
+ <label class="full">ชนิดน้ำเกลือ
+  <select id="type">
+   <option>NSS 0.9%</option><option>D5W</option><option>D5N/2</option><option>D5NSS</option><option>RLS</option><option>Acetar</option><option>อื่น ๆ</option>
+  </select>
+ </label>
+ <label>ขนาดเข็ม
+  <select id="g"></select>
+ </label>
+ <label>เวลาเริ่ม
+  <input id="start" type="datetime-local" required>
+ </label>
+ <label class="full">อัตราการให้
+  <select id="mode">
+   <option value="max">ไหลเต็มที่ตามขนาดเข็ม</option>
+   <option value="custom">กำหนดเอง (mL/ชม.)</option>
+  </select>
+ </label>
+ <label class="full" id="rateBox" hidden>mL ต่อชั่วโมง
+  <input id="rate" type="number" inputmode="decimal" min="1" placeholder="เช่น 100">
+ </label>
+ <p class="preview" id="pv"></p>
+ <button class="btn" type="submit">เพิ่มรายการ</button>
+</form>
+<p class="note">ค่าอัตราไหลของเข็มเป็นค่าประมาณตามแรงโน้มถ่วง อัตราที่ให้จริงต้องเป็นไปตามคำสั่งแพทย์และสภาพผู้ป่วย</p>
+</main>
+<script>
+var GAUGES=[
+ {g:14,c:"ส้ม",hex:"#f08a24",f:270},{g:16,c:"เทา",hex:"#9aa0a6",f:180},{g:18,c:"เขียว",hex:"#3fae5a",f:90},
+ {g:20,c:"ชมพู",hex:"#ef7fb1",f:60},{g:22,c:"น้ำเงิน",hex:"#3b73d8",f:36},{g:24,c:"เหลือง",hex:"#e6c200",f:20},{g:26,c:"ม่วง",hex:"#8d5bd6",f:13}
+];
+var KEY="iv-timer-items";
+var items=[];
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){items=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var gs=$("g");
+GAUGES.forEach(function(x){var o=document.createElement("option");o.value=x.g;o.textContent="เบอร์ "+x.g+" ("+x.c+")";if(x.g===24)o.selected=true;gs.appendChild(o)});
+function pad(n){return n<10?"0"+n:""+n}
+function toLocalInput(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+function resetStart(){$("start").value=toLocalInput(new Date())}
+resetStart();
+function gauge(n){return GAUGES.filter(function(x){return x.g==n})[0]}
+function rateOf(it){return it.mode==="custom"&&it.rate>0?it.rate:gauge(it.g).f*60}
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
+function dayTag(d,ref){return d.toDateString()===ref.toDateString()?"":" ("+d.toLocaleDateString("th-TH",{day:"numeric",month:"short"})+")"}
+function fmtDur(min){min=Math.max(0,Math.round(min));var h=Math.floor(min/60),m=min%60;return (h?h+" ชม. ":"")+m+" นาที"}
+function calc(it){
+ var r=rateOf(it),durMin=it.vol/r*60,s=new Date(it.start),e=new Date(s.getTime()+durMin*60000);
+ return{r:r,dur:durMin,s:s,e:e,gtt:Math.round(r*20/60)};
+}
+function preview(){
+ var vol=+$("vol").value,mode=$("mode").value,rate=+$("rate").value,gg=+$("g").value;
+ $("rateBox").hidden=mode!=="custom";
+ if(!vol||!$("start").value||(mode==="custom"&&!(rate>0))){$("pv").textContent="";return}
+ var c=calc({vol:vol,mode:mode,rate:rate,g:gg,start:$("start").value});
+ $("pv").innerHTML="คาดว่าครบเวลา <b>"+hm(c.e)+" น.</b>"+dayTag(c.e,c.s)+" · ใช้เวลา "+fmtDur(c.dur);
+}
+["vol","mode","rate","g","start"].forEach(function(id){$(id).addEventListener("input",preview)});
+$("f").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ items.push({id:Date.now(),bed:$("bed").value.trim(),type:$("type").value,vol:+$("vol").value,g:+$("g").value,mode:$("mode").value,rate:+$("rate").value||0,start:$("start").value});
+ save();$("bed").value="";resetStart();preview();render();$("f").hidden=true;
+});
+var isAndroid=/Android/i.test(navigator.userAgent);
+function utc(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z")}
+function calUrl(e,msg){return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(msg)+"&dates="+utc(e)+"/"+utc(new Date(e.getTime()+300000))}
+function alarmUrl(e,msg){return "intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+e.getHours()+";i.android.intent.extra.alarm.MINUTES="+e.getMinutes()+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(msg)+";end"}
+function render(){
+ var now=new Date(),L=$("list");
+ if(!items.length){L.innerHTML='<p class="empty">ยังไม่มีรายการ กรอกข้อมูลเตียงแรกด้านล่าง</p>';return}
+ var rows=items.map(function(it){return{it:it,c:calc(it)}}).sort(function(a,b){return a.c.e-b.c.e});
+ L.innerHTML="";
+ rows.forEach(function(x){
+  var it=x.it,c=x.c,g=gauge(it.g),left=(c.e-now)/60000,total=c.dur;
+  var pct=Math.max(0,Math.min(100,left/total*100));
+  if(now<c.s)pct=100;
+  var cls="item",st;
+  if(now<c.s){st="ยังไม่เริ่ม เริ่ม "+hm(c.s)+" น."}
+  else if(left<=0){cls+=" done";st="ครบแล้ว เมื่อ "+hm(c.e)+" น."}
+  else{if(left<=15)cls+=" soon";st="เหลืออีก "+fmtDur(left)+" (ประมาณ "+Math.round(it.vol*pct/100)+" cc)"}
+  var d=document.createElement("article");d.className=cls;
+  d.innerHTML='<div class="top"><div class="bed"><small>เตียง</small></div><div class="info"></div><button class="del" aria-label="ลบรายการ">ลบ</button></div>'+
+   '<div class="bar" role="img" aria-label="น้ำเกลือคงเหลือ"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="times"><div>เริ่ม<strong></strong></div><div>คาดว่าครบ<strong></strong></div></div><div class="status"></div>';
+  d.querySelector(".bed").appendChild(document.createTextNode(it.bed||"-"));
+  var inf=d.querySelector(".info");
+  inf.innerHTML='<b></b> '+it.vol+' cc<br><span class="gdot" style="background:'+g.hex+'"></span>เข็มเบอร์ '+it.g+' · '+Math.round(c.r)+' mL/ชม. · ~'+c.gtt+' หยด/นาที';
+  inf.querySelector("b").textContent=it.type;
+  var ts=d.querySelectorAll(".times strong");
+  ts[0].textContent=hm(c.s)+" น.";ts[1].textContent=hm(c.e)+" น."+dayTag(c.e,c.s);
+  d.querySelector(".status").textContent=st;
+  if(now<c.e){
+   var act=document.createElement("div");act.className="act";
+   var msg="เตียง "+(it.bed||"-")+" น้ำเกลือครบ";
+   if(isAndroid){var a1=document.createElement("a");a1.className="btn2";a1.textContent="ตั้งนาฬิกาปลุก";a1.href=alarmUrl(c.e,msg);act.appendChild(a1)}
+   var a2=document.createElement("a");a2.className="btn2";a2.textContent="เพิ่มลงปฏิทิน";a2.target="_blank";a2.rel="noopener";a2.href=calUrl(c.e,msg);act.appendChild(a2);
+   d.appendChild(act);
+  }
+  d.querySelector(".del").addEventListener("click",function(){items=items.filter(function(y){return y.id!==it.id});save();render()});
+  L.appendChild(d);
+ });
+}
+render();preview();
+setInterval(render,30000);
+var AC=null,wl=null,armed=false,ringTimer=null,FK="iv-timer-fired",fired={};
+try{fired=JSON.parse(localStorage.getItem(FK)||"{}")||{}}catch(e){fired={}}
+function saveFired(){try{localStorage.setItem(FK,JSON.stringify(fired))}catch(e){}}
+function beep(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.3,AC.currentTime);o.start();o.stop(AC.currentTime+.25)}
+function stopRing(){clearInterval(ringTimer);$("ring").hidden=true}
+function ring(msg){
+ $("ringMsg").textContent=msg;$("ring").hidden=false;var n=0;clearInterval(ringTimer);
+ ringTimer=setInterval(function(){beep();try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}if(++n>=60)stopRing()},1000);
+ try{if("Notification"in window&&Notification.permission==="granted")new Notification("น้ำเกลือ",{body:msg})}catch(e){}
+}
+function lockScreen(){try{if(navigator.wakeLock&&armed)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
+$("arm").addEventListener("click",function(){
+ var b=this;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ beep();armed=true;
+ var now=new Date();items.forEach(function(it){if(calc(it).e<now){fired[it.id+"e"]=1;fired[it.id+"p"]=1}});saveFired();
+ try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+ lockScreen();
+ b.textContent="เสียงเตือนเปิดอยู่";b.classList.add("on");
+ $("armNote").textContent="เตือนเมื่อเหลือ 10 นาที และเมื่อครบ ต้องเปิดหน้านี้ค้างไว้";
+});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")lockScreen()});
+$("stop").addEventListener("click",stopRing);
+$("f").hidden=items.length>0;
+$("toggle").addEventListener("click",function(){var f=$("f");f.hidden=!f.hidden;if(!f.hidden)$("bed").focus()});
+setInterval(function(){
+ if(!armed)return;var now=new Date();
+ items.forEach(function(it){
+  var c=calc(it);if(now<c.s)return;var left=(c.e-now)/60000,b="เตียง "+(it.bed||"-");
+  if(left<=0&&!fired[it.id+"e"]){fired[it.id+"e"]=1;saveFired();ring(b+" น้ำเกลือครบแล้ว")}
+  else if(left>0&&left<=10&&!fired[it.id+"p"]){fired[it.id+"p"]=1;saveFired();ring(b+" เหลืออีกประมาณ "+Math.round(left)+" นาที")}
+ });
+},1000);
+</script>
+</body>
+</html>
