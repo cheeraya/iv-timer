@@ -133,10 +133,13 @@ $("f").addEventListener("submit",function(ev){
  ev.preventDefault();
  items.push({id:Date.now(),bed:$("bed").value.trim(),type:$("type").value,vol:+$("vol").value,g:+$("g").value,mode:$("mode").value,rate:+$("rate").value||0,start:$("start").value});
  save();$("bed").value="";resetStart();preview();render();$("f").hidden=true;
+ var it0=items[items.length-1],secs0=Math.round((calc(it0).e-new Date())/1000);
+ if(isAndroid&&secs0>5){it0.alarmSet=true;save();render();location.href=timerUrl(secs0,"เตียง "+(it0.bed||"-")+" น้ำเกลือครบ")}
 });
 var isAndroid=/Android/i.test(navigator.userAgent);
 function utc(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z")}
 function calUrl(e,msg){return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(msg)+"&dates="+utc(e)+"/"+utc(new Date(e.getTime()+300000))}
+function timerUrl(secs,msg){return "intent:#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH="+secs+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(msg)+";B.android.intent.extra.alarm.SKIP_UI=true;end"}
 function alarmUrl(e,msg){return "intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+e.getHours()+";i.android.intent.extra.alarm.MINUTES="+e.getMinutes()+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(msg)+";end"}
 function render(){
  var now=new Date(),L=$("list");
@@ -171,8 +174,8 @@ function render(){
     a.addEventListener("click",function(){it[key]=true;save();a.className="btn2 on";a.textContent=doneLabel});
     act.appendChild(a);
    };
-   if(isAndroid)mk("ตั้งนาฬิกาปลุก","✓ ตั้งนาฬิกาปลุกแล้ว","alarmSet",alarmUrl(c.e,msg),false);
-   mk("เพิ่มลงปฏิทิน","✓ เพิ่มลงปฏิทินแล้ว","calSet",calUrl(c.e,msg),true);
+   if(isAndroid)mk("ตั้งตัวจับเวลา","✓ ตั้งตัวจับเวลาแล้ว","alarmSet",timerUrl(Math.max(5,Math.round((c.e-now)/1000)),msg),false);
+   if(!isAndroid)mk("เพิ่มลงปฏิทิน","✓ เพิ่มลงปฏิทินแล้ว","calSet",calUrl(c.e,msg),true);
    d.appendChild(act);
   }
   d.querySelector(".del").addEventListener("click",function(){items=items.filter(function(y){return y.id!==it.id});save();render()});
