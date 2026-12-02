@@ -94,16 +94,17 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
  <p class="preview" id="pv"></p>
  <button class="btn" type="submit">เพิ่มรายการ</button>
 </form>
-<p class="note">ค่าอัตราไหลของเข็มเป็นค่าประมาณตามแรงโน้มถ่วง อัตราที่ให้จริงต้องเป็นไปตามคำสั่งแพทย์และสภาพผู้ป่วย</p>
+<p class="note">ค่าอัตราไหลของเข็มใช้ค่าไม่น้อยกว่าที่ผู้ผลิตระบุ (NIPRO Wing Cath, เอกสารข้อมูลสินค้า 22 ก.ค. 2563; เบอร์ 16–24G) สารน้ำอาจครบเร็วกว่าเวลาที่แสดง และอัตราที่ให้จริงต้องเป็นไปตามคำสั่งแพทย์และสภาพผู้ป่วย</p>
 </main>
 <script>
 var GAUGES=[
- {g:14,c:"ส้ม",hex:"#f08a24",f:270},{g:16,c:"เทา",hex:"#9aa0a6",f:180},{g:18,c:"เขียว",hex:"#3fae5a",f:90},
- {g:20,c:"ชมพู",hex:"#ef7fb1",f:60},{g:22,c:"น้ำเงิน",hex:"#3b73d8",f:36},{g:24,c:"เหลือง",hex:"#e6c200",f:20},{g:26,c:"ม่วง",hex:"#8d5bd6",f:13}
+ {g:16,c:"เทา",hex:"#9aa0a6",f:162},{g:18,c:"เขียว",hex:"#3fae5a",f:81},
+ {g:20,c:"ชมพู",hex:"#ef7fb1",f:49},{g:22,c:"น้ำเงิน",hex:"#3b73d8",f:29},{g:24,c:"เหลือง",hex:"#e6c200",f:17}
 ];
 var KEY="iv-timer-items";
 var items=[];
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){items=[]}
+items=items.filter(function(it){return GAUGES.some(function(x){return x.g==it.g})});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 var gs=$("g");
