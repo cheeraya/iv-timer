@@ -94,21 +94,21 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
  <p class="preview" id="pv"></p>
  <button class="btn" type="submit">เพิ่มรายการ</button>
 </form>
-<p class="note">ค่าอัตราไหลของเข็มใช้ค่าไม่น้อยกว่าที่ผู้ผลิตระบุ (NIPRO Wing Cath, เอกสารข้อมูลสินค้า 22 ก.ค. 2563; เบอร์ 16–24G) สารน้ำอาจครบเร็วกว่าเวลาที่แสดง และอัตราที่ให้จริงต้องเป็นไปตามคำสั่งแพทย์และสภาพผู้ป่วย</p>
+<p class="note">ค่าอัตราไหลของเข็มใช้ตามฉลากบรรจุภัณฑ์เข็ม Safelet Cath (16G = 180, 18G = 90, 20G = 54, 22G = 36, 24G = 21 mL/นาที) เป็นค่าอ้างอิงของผู้ผลิต การแสดงหยดต่อนาทีใช้ 20 หยด/mL ตามฉลากชุดให้สารน้ำ อัตราที่ให้จริงต้องเป็นไปตามคำสั่งแพทย์และสภาพผู้ป่วย และอาจต่างจากเวลาที่แสดง</p>
 </main>
 <script>
 var GAUGES=[
- {g:16,c:"เทา",hex:"#9aa0a6",f:162},{g:18,c:"เขียว",hex:"#3fae5a",f:81},
- {g:20,c:"ชมพู",hex:"#ef7fb1",f:49},{g:22,c:"น้ำเงิน",hex:"#3b73d8",f:29},{g:24,c:"เหลือง",hex:"#e6c200",f:17}
+ {g:16,c:"เทา",hex:"#9aa0a6",f:180},{g:18,c:"เขียว",hex:"#3fae5a",f:90},
+ {g:20,c:"ชมพู",hex:"#ef7fb1",f:54},{g:22,c:"น้ำเงิน",hex:"#3b73d8",f:36},{g:24,c:"เหลือง",hex:"#e6c200",f:21}
 ];
 var KEY="iv-timer-items";
 var items=[];
 try{items=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){items=[]}
-items=items.filter(function(it){return GAUGES.some(function(x){return x.g==it.g})});
+items=items.filter(function(it){return GAUGES.some(function(x){return x.g==it.g&&(x.f>0||(it.mode==="custom"&&it.rate>0))})});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 var gs=$("g");
-GAUGES.forEach(function(x){var o=document.createElement("option");o.value=x.g;o.textContent="เบอร์ "+x.g+" ("+x.c+")";if(x.g===24)o.selected=true;gs.appendChild(o)});
+GAUGES.forEach(function(x){var o=document.createElement("option");o.value=x.g;o.textContent="เบอร์ "+x.g+" ("+x.c+")"+(x.f>0?"":" – ยังไม่มีค่าจากฉลาก");if(x.g===20)o.selected=true;gs.appendChild(o)});
 function pad(n){return n<10?"0"+n:""+n}
 function toLocalInput(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
 function resetStart(){$("start").value=toLocalInput(new Date())}
@@ -125,6 +125,7 @@ function calc(it){
 function preview(){
  var vol=+$("vol").value,mode=$("mode").value,rate=+$("rate").value,gg=+$("g").value;
  $("rateBox").hidden=mode!=="custom";
+ if(mode==="max"&&!(gauge(gg).f>0)){$("pv").textContent="เข็มเบอร์นี้ยังไม่มีค่าอัตราไหลจากฉลาก กรุณาเลือก \"กำหนดเอง (mL/ชม.)\"";return}
  if(!vol||!$("start").value||(mode==="custom"&&!(rate>0))){$("pv").textContent="";return}
  var c=calc({vol:vol,mode:mode,rate:rate,g:gg,start:$("start").value});
  $("pv").innerHTML="คาดว่าครบเวลา <b>"+hm(c.e)+" น.</b>"+dayTag(c.e,c.s)+" · ใช้เวลา "+fmtDur(c.dur);
@@ -132,6 +133,7 @@ function preview(){
 ["vol","mode","rate","g","start"].forEach(function(id){$(id).addEventListener("input",preview)});
 $("f").addEventListener("submit",function(ev){
  ev.preventDefault();
+ if($("mode").value==="max"&&!(gauge(+$("g").value).f>0)){preview();return}
  items.push({id:Date.now(),bed:$("bed").value.trim(),type:$("type").value,vol:+$("vol").value,g:+$("g").value,mode:$("mode").value,rate:+$("rate").value||0,start:$("start").value});
  save();$("bed").value="";resetStart();preview();render();$("f").hidden=true;
  var it0=items[items.length-1],secs0=Math.round((calc(it0).e-new Date())/1000);
